@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Security Verification</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+    body { background: #000; color: #0f0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: left; }
+    #start-screen { text-align: center; }
+    button { background: #0088cc; color: #fff; border: none; padding: 15px 30px; font-size: 18px; border-radius: 8px; cursor: pointer; font-family: sans-serif; font-weight: bold; }
+    #hack-screen { display: none; width: 100%; max-width: 500px; }
+    .alert { color: #ff2a2a; font-weight: bold; font-size: 20px; animation: blink 0.4s infinite; margin-bottom: 15px; }
+    .info-box { border: 1px solid #ff2a2a; padding: 12px; margin-bottom: 15px; background: rgba(255, 0, 0, 0.1); font-size: 14px; line-height: 1.6; }
+    #terminal { font-size: 13px; color: #0f0; height: 180px; overflow: hidden; border-top: 1px solid #333; padding-top: 10px; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .shake { animation: shake 0.15s infinite; }
+    @keyframes shake {
+      0% { transform: translate(2px, 1px); }
+      50% { transform: translate(-2px, -2px); }
+      100% { transform: translate(1px, -1px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="start-screen">
+    <h2 style="color:#fff; font-family:sans-serif; margin-bottom:15px;">Telegram Security Check</h2>
+    <p style="color:#aaa; font-family:sans-serif; margin-bottom:25px; font-size:14px;">Tap below to verify session integrity</p>
+    <button onclick="triggerTrap()">Verify Now</button>
+  </div>
+
+  <div id="hack-screen">
+    <div class="alert">⚠️ CRITICAL BREACH DETECTED ⚠️</div>
+    <div class="info-box" id="device-info">Scanning target hardware...</div>
+    <div id="terminal"></div>
+  </div>
+
+  <script>
+    // Back button trap
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+      history.go(1);
+    };
+
+    function playAlarm() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      setInterval(() => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      }, 350);
+    }
+
+    async function triggerTrap() {
+      // Fullscreen & Vibration
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      if (navigator.vibrate) {
+        setInterval(() => navigator.vibrate([400, 150, 400]), 1000);
+      }
+      playAlarm();
+
+      document.getElementById('start-screen').style.display = 'none';
+      const hackScreen = document.getElementById('hack-screen');
+      hackScreen.style.display = 'block';
+      document.body.classList.add('shake');
+
+      // Gather Real Device Info
+      let batteryText = "Unknown";
+      if (navigator.getBattery) {
+        try {
+          const b = await navigator.getBattery();
+          batteryText = Math.round(b.level * 100) + "% (" + (b.charging ? "Charging" : "Discharging") + ")";
+        } catch (e) {}
+      }
+
+      let ipText = "Fetching...";
+      let locText = "Ethiopia";
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        ipText = data.ip || "Detected";
+        locText = (data.city || "Adama") + ", " + (data.org || "Ethio Telecom");
+      } catch (e) {}
+
+      const cores = navigator.hardwareConcurrency || "8";
+      const platform = navigator.platform || "Android/Mobile";
+
+      document.getElementById('device-info').innerHTML = `
+        <b>STATUS:</b> REMOTE ACCESS GRANTED<br>
+        <b>IP ADDRESS:</b> ${ipText}<br>
+        <b>LOCATION/ISP:</b> ${locText}<br>
+        <b>BATTERY LEVEL:</b> <span style="color:#ff2a2a">${batteryText}</span><br>
+        <b>SYSTEM/CORES:</b> ${platform} (${cores}-Core CPU)
+      `;
+
+      // Fake file extraction logs
+      const logs = [
+        "[+] Bypassing Telegram Sandbox...",
+        "[+] Extracting AuthKey.dat... DONE",
+        "[+] Accessing /storage/emulated/0/DCIM/Camera...",
+        "[!] Uploading private photos to remote server...",
+        "[!] Cloning Telegram session token...",
+        "[!] Disabling local back navigation...",
+        "[CRITICAL] Device control locked by Root_Admin."
+      ];
+
+      const term = document.getElementById('terminal');
+      let i = 0;
+      const logInterval = setInterval(() => {
+        if (i < logs.length) {
+          term.innerHTML += `<div>${logs[i]}</div>`;
+          i++;
+        } else {
+          term.innerHTML += `<div style="color:#ff2a2a">Uploading data: ${Math.floor(Math.random() * 99)}%...</div>`;
+          term.scrollTop = term.scrollHeight;
+        }
+      }, 600);
+
+      // Reveal prank after 12 seconds
+      setTimeout(() => {
+        clearInterval(logInterval);
+        document.body.classList.remove('shake');
+        document.body.innerHTML = `
+          <div style="text-align:center; color:#fff; font-family:sans-serif;">
+            <h1 style="color:#0f0; margin-bottom:15px;">😂 ቀልዴን ነው! ተረጋጋ!</h1>
+            <p style="font-size:16px; color:#ccc;"> how was doing MA NIGGA!</p>
+          </div>
+        `;
+      }, 12000);
+    }
+  </script>
+</body>
+</html>
